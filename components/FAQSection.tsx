@@ -18,7 +18,7 @@ const DEFAULT_FAQS: FAQItem[] = [
   },
   {
     question: 'How can I hire or collaborate with Ashwani for software or bot development?',
-    answer: 'You can contact Ashwani directly through the Contact page on ashwani.online or by emailing contact@ashwani.dev. He is available for full-stack web development, Python automation projects, and API integrations.',
+    answer: 'You can contact Ashwani directly through the Contact page on ashwani.online or by emailing ashwaniv1508@gmail.com. He is available for full-stack web development, Python automation projects, and API integrations.',
   },
   {
     question: 'What are some of Ashwani\'s featured projects?',

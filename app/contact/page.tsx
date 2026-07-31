@@ -9,7 +9,7 @@ import JsonLd from '@/components/JsonLd';
 import { SITE_URL } from '@/lib/seo';
 
 const socials = [
-  { icon: <Mail size={20} />, label: 'Email', val: 'contact@ashwani.dev', href: 'mailto:contact@ashwani.dev', color: '#3b82f6' },
+  { icon: <Mail size={20} />, label: 'Email', val: 'ashwaniv1508@gmail.com', href: 'mailto:ashwaniv1508@gmail.com', color: '#3b82f6' },
   { icon: <GitHubIcon size={20} />, label: 'GitHub', val: 'lets-make-ashwani', href: GITHUB_URL, color: '#e2e2ec' },
   { icon: <LinkedinIcon size={20} />, label: 'LinkedIn', val: 'Ashwani Vishwakarma', href: 'https://www.linkedin.com/in/ashwani-vishwakarma-54104432a/', color: '#0a66c2' },
 ];
@@ -66,7 +66,7 @@ export default function ContactPage() {
     mainEntity: {
       '@type': 'Person',
       name: 'Ashwani Vishwakarma',
-      email: 'contact@ashwani.dev',
+      email: 'ashwaniv1508@gmail.com',
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Kanpur',
