@@ -2,6 +2,578 @@ import { BlogPost } from '@/types';
 
 export const blogPosts: BlogPost[] = [
   {
+    id: 8,
+    slug: 'rag-explained-ai-learns-documents',
+    iconName: 'Bot',
+    tag: 'AI',
+    tagColor: '#06b6d4',
+    date: 'August 2026',
+    isoDate: '2026-08-11',
+    title: 'RAG, Explained — How AI Learns Your Documents',
+    excerpt: 'A plain-language walkthrough of how Retrieval-Augmented Generation (RAG) lets a language model search your own data before it answers — with every stage shown as a diagram.',
+    readTime: '8 min read',
+    coming: false,
+    author: {
+      name: 'Ashwani Vishwakarma',
+      role: 'Software Developer & Automation Specialist',
+      url: 'https://ashwani.online',
+    },
+    content: `
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  .rag-article-container {
+    --bg-panel: #101828;
+    --bg-panel-2: #141E33;
+    --line: #223047;
+    --text: #E7ECF5;
+    --text-dim: #8B98B3;
+    --cyan: #4FD1E8;
+    --amber: #F5A742;
+    --violet: #9B8CFF;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    color: var(--text);
+  }
+
+  .rag-article-container .wrap { max-width: 920px; margin: 0 auto; padding: 0 28px; position:relative; z-index:1; }
+
+  .rag-article-container h1,
+  .rag-article-container h2,
+  .rag-article-container h3 { font-family: var(--font-display); font-weight:600; letter-spacing:-0.01em; color: var(--text); }
+
+  .rag-article-container .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    display:flex; align-items:center; gap:10px;
+  }
+  .rag-article-container .eyebrow::before {
+    content:"";
+    width:18px; height:1px; background: var(--cyan);
+    display:inline-block;
+  }
+
+  /* ---------------- HERO ---------------- */
+  .rag-article-container .hero {
+    min-height: 92vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding: 80px 0 60px;
+    position:relative;
+  }
+  .rag-article-container .hero h1 {
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: 1.05;
+    margin: 22px 0 20px;
+  }
+  .rag-article-container .hero h1 span { color: var(--cyan); }
+  .rag-article-container .hero p.sub {
+    max-width: 560px;
+    color: var(--text-dim);
+    font-size: 17px;
+  }
+
+  .rag-article-container .pipe {
+    margin-top: 56px;
+    display:flex;
+    align-items:center;
+    position:relative;
+    padding: 26px 0;
+  }
+  .rag-article-container .pipe-line {
+    position:absolute;
+    left:0; right:0; top:50%;
+    height:2px;
+    background: linear-gradient(90deg, transparent, var(--line) 8%, var(--line) 92%, transparent);
+    transform: translateY(-50%);
+    z-index:0;
+  }
+  .rag-article-container .pipe-dot {
+    position:absolute; top:50%; width:8px; height:8px; border-radius:50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px 2px rgba(79,209,232,0.7);
+    transform: translateY(-50%);
+    animation: travel 3.2s linear infinite;
+  }
+  @keyframes travel {
+    0% { left:0%; opacity:0; }
+    5% { opacity:1; }
+    95% { opacity:1; }
+    100% { left:100%; opacity:0; }
+  }
+  .rag-article-container .pipe-stops {
+    position:relative; z-index:1;
+    display:flex; justify-content:space-between; width:100%;
+  }
+  .rag-article-container .pipe-stop { text-align:center; width: 24%; }
+  .rag-article-container .pipe-stop .node {
+    width:52px; height:52px; border-radius:50%;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    margin: 0 auto 10px;
+    font-family: var(--font-mono); font-size: 18px;
+    color: var(--cyan);
+  }
+  .rag-article-container .pipe-stop .label { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; }
+
+  @media (max-width: 640px) {
+    .rag-article-container .pipe-stop .label { font-size: 9.5px; }
+  }
+
+  /* ---------------- SECTIONS ---------------- */
+  .rag-article-container section { padding: 90px 0; border-top: 1px solid var(--line); background: transparent; }
+  .rag-article-container section > .eyebrow { margin-bottom: 14px; }
+  .rag-article-container section h2 { font-size: clamp(26px, 3.4vw, 34px); margin-bottom: 16px; margin-top:0; }
+  .rag-article-container section .lede { color: var(--text-dim); max-width: 620px; margin-bottom: 40px; font-size: 15.5px; }
+
+  /* ---- without/with compare ---- */
+  .rag-article-container .compare { display:grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .rag-article-container .compare { grid-template-columns: 1fr; } }
+  .rag-article-container .compare-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 26px;
+  }
+  .rag-article-container .compare-card.bad { border-color: rgba(245,167,66,0.25); }
+  .rag-article-container .compare-card.good { border-color: rgba(79,209,232,0.3); }
+  .rag-article-container .compare-tag { font-family: var(--font-mono); font-size: 11px; text-transform:uppercase; letter-spacing:0.08em; margin-bottom: 18px; display:inline-block; }
+  .rag-article-container .compare-card.bad .compare-tag { color: var(--amber); }
+  .rag-article-container .compare-card.good .compare-tag { color: var(--cyan); }
+  .rag-article-container .mini-flow { display:flex; flex-direction:column; gap:0; }
+  .rag-article-container .mini-step {
+    font-family: var(--font-mono); font-size: 13px;
+    padding: 12px 14px;
+    background: var(--bg-panel-2);
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+  .rag-article-container .mini-arrow { text-align:center; color: var(--text-dim); font-size:13px; padding: 6px 0; }
+  .rag-article-container .mini-result { margin-top: 4px; font-size: 13.5px; color: var(--text-dim); font-style: italic; }
+  .rag-article-container .compare-card.good .mini-result { color: var(--cyan); font-style: normal; }
+
+  /* ---- two-phase blocks ---- */
+  .rag-article-container .phase-grid { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
+  @media (max-width: 700px) { .rag-article-container .phase-grid { grid-template-columns: 1fr; } }
+  .rag-article-container .phase-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px;
+    position: relative;
+  }
+  .rag-article-container .phase-num {
+    font-family: var(--font-mono); font-size: 44px; font-weight:600;
+    color: var(--line);
+    line-height:1;
+    margin-bottom: 10px;
+  }
+  .rag-article-container .phase-card h3 { font-size: 19px; margin-bottom:8px; margin-top:0; }
+  .rag-article-container .phase-card p { color: var(--text-dim); font-size: 14.5px; }
+
+  /* ---- vertical pipeline (indexing) ---- */
+  .rag-article-container .vflow { display:flex; flex-direction:column; align-items:stretch; gap:0; max-width: 480px; margin: 0 auto; }
+  .rag-article-container .vstep {
+    display:flex; align-items:center; gap:16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .rag-article-container .vstep .idx {
+    font-family: var(--font-mono); color: var(--cyan); font-size: 13px;
+    width: 26px; flex-shrink:0;
+  }
+  .rag-article-container .vstep .txt strong { display:block; font-size: 14.5px; color: var(--text); }
+  .rag-article-container .vstep .txt span { font-size: 13px; color: var(--text-dim); }
+  .rag-article-container .vconnector { width:1px; height:22px; background: var(--line); margin-left: 33px; }
+
+  /* ---- chunk demo ---- */
+  .rag-article-container .chunk-doc {
+    background: var(--bg-panel-2);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+  }
+  .rag-article-container .chunks-row { display:flex; gap:12px; flex-wrap:wrap; }
+  .rag-article-container .chunk-pill {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--cyan);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-family: var(--font-mono);
+    color: var(--text);
+    flex: 1 1 200px;
+  }
+
+  /* ---- embedding vectors ---- */
+  .rag-article-container .vec-compare { display:grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items:center; }
+  @media (max-width: 700px) { .rag-article-container .vec-compare { grid-template-columns: 1fr; } }
+  .rag-article-container .vec-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .rag-article-container .vec-card .sentence { font-size: 14px; margin-bottom: 12px; }
+  .rag-article-container .vec-bars { display:flex; gap:4px; align-items:flex-end; height:46px; }
+  .rag-article-container .vec-bars i { flex:1; background: var(--cyan); opacity:0.85; border-radius: 2px 2px 0 0; }
+  .rag-article-container .vec-mid { text-align:center; color: var(--text-dim); font-family: var(--font-mono); font-size:12px; }
+  .rag-article-container .vec-mid .approx { font-size: 22px; color: var(--cyan); display:block; margin-bottom:4px; }
+
+  /* ---- vector db table ---- */
+  .rag-article-container table.vdb {
+    width:100%; border-collapse: collapse;
+    font-family: var(--font-mono); font-size: 13px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow:hidden;
+  }
+  .rag-article-container table.vdb th {
+    text-align:left; padding: 12px 16px;
+    background: var(--bg-panel-2);
+    color: var(--text-dim);
+    font-weight:500; text-transform:uppercase; font-size:11px; letter-spacing:0.06em;
+  }
+  .rag-article-container table.vdb td { padding: 12px 16px; border-top: 1px solid var(--line); color: var(--text); }
+  .rag-article-container table.vdb tr.hit td { color: var(--cyan); }
+  .rag-article-container .score { font-weight:600; }
+
+  /* ---- retrieval funnel ---- */
+  .rag-article-container .funnel { display:flex; flex-direction:column; align-items:center; gap: 14px; margin: 30px 0; }
+  .rag-article-container .funnel-row { display:flex; gap:12px; }
+  .rag-article-container .funnel-item {
+    font-family: var(--font-mono); font-size: 13px;
+    padding: 10px 16px; border-radius: 8px;
+    background: var(--bg-panel); border: 1px solid var(--line);
+    color: var(--text-dim);
+  }
+  .rag-article-container .funnel-item.top { color: var(--cyan); border-color: rgba(79,209,232,0.4); }
+  .rag-article-container .funnel-arrow-down { color: var(--text-dim); font-size: 18px; }
+
+  /* ---- full pipeline diagram ---- */
+  .rag-article-container .fullpipe {
+    display:flex; flex-wrap:wrap; gap: 10px; align-items:center; justify-content:center;
+    margin: 30px 0;
+  }
+  .rag-article-container .fp-node {
+    font-family: var(--font-mono); font-size: 12.5px;
+    background: var(--bg-panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 14px; text-align:center;
+    color: var(--text);
+  }
+  .rag-article-container .fp-node.emph { border-color: var(--cyan); color: var(--cyan); }
+  .rag-article-container .fp-arrow { color: var(--text-dim); font-size: 14px; }
+
+  /* ---- rag vs llm ---- */
+  .rag-article-container .vs-grid { display:grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items:center; }
+  @media (max-width:700px) { .rag-article-container .vs-grid { grid-template-columns: 1fr; } }
+  .rag-article-container .vs-badge { text-align:center; font-family: var(--font-mono); color: var(--text-dim); }
+  .rag-article-container .vs-card { background: var(--bg-panel); border:1px solid var(--line); border-radius:12px; padding:24px; }
+  .rag-article-container .vs-card h4 { font-family: var(--font-mono); font-size: 12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--text-dim); margin-bottom:16px; margin-top:0; }
+  .rag-article-container .vs-steps div { font-size: 13.5px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--text); }
+  .rag-article-container .vs-steps div:last-child { border-bottom:none; }
+
+  /* ---- closing mental model ---- */
+  .rag-article-container .mantra {
+    text-align:center;
+    padding: 70px 0 100px;
+  }
+  .rag-article-container .mantra .eyebrow { justify-content:center; }
+  .rag-article-container .mantra .eyebrow::before { display:none; }
+  .rag-article-container .mantra-flow {
+    font-family: var(--font-mono);
+    font-size: clamp(13px, 2.4vw, 17px);
+    color: var(--text);
+    margin-top: 26px;
+    display:flex; flex-wrap:wrap; justify-content:center; gap: 10px;
+  }
+  .rag-article-container .mantra-flow span.node { color: var(--cyan); }
+  .rag-article-container .mantra-flow span.arrow { color: var(--text-dim); }
+
+  .rag-article-container footer {
+    text-align:center; padding: 30px 0 60px;
+    color: var(--text-dim); font-size: 12.5px; font-family: var(--font-mono);
+    border-top: none;
+    background: transparent;
+  }
+</style>
+
+<div class="rag-article-container">
+  <div class="wrap">
+
+    <!-- HERO -->
+    <section class="hero" style="border-top:none; padding-top:60px;">
+      <div class="eyebrow">Retrieval-Augmented Generation</div>
+      <h1>Your AI doesn't know<br>your documents. <span>RAG fixes that.</span></h1>
+      <p class="sub">A plain-language walkthrough of how RAG lets a language model search your own data before it answers — with every stage shown as a diagram, not a wall of text.</p>
+
+      <div class="pipe">
+        <div class="pipe-line">
+          <div class="pipe-dot" style="animation-delay:0s;"></div>
+          <div class="pipe-dot" style="animation-delay:1.1s;"></div>
+          <div class="pipe-dot" style="animation-delay:2.2s;"></div>
+        </div>
+        <div class="pipe-stops">
+          <div class="pipe-stop"><div class="node">?</div><div class="label">Question</div></div>
+          <div class="pipe-stop"><div class="node">⌕</div><div class="label">Search</div></div>
+          <div class="pipe-stop"><div class="node">▤</div><div class="label">Context</div></div>
+          <div class="pipe-stop"><div class="node">✓</div><div class="label">Answer</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section>
+      <div class="eyebrow">01 — The problem</div>
+      <h2>A model can't answer questions about data it never saw</h2>
+      <p class="lede">Ask a plain LLM about your college's attendance policy, and it guesses — because your policy PDF was never part of its training. RAG gives it a way to look that up first.</p>
+
+      <div class="compare">
+        <div class="compare-card bad">
+          <span class="compare-tag">Without RAG</span>
+          <div class="mini-flow">
+            <div class="mini-step">"What is the attendance policy?"</div>
+            <div class="mini-arrow">↓</div>
+            <div class="mini-step">LLM (trained on the public internet)</div>
+          </div>
+          <div class="mini-result">→ generic guess, or "I don't know"</div>
+        </div>
+        <div class="compare-card good">
+          <span class="compare-tag">With RAG</span>
+          <div class="mini-flow">
+            <div class="mini-step">"What is the attendance policy?"</div>
+            <div class="mini-arrow">↓</div>
+            <div class="mini-step">Search your college documents</div>
+            <div class="mini-arrow">↓</div>
+            <div class="mini-step">LLM + the relevant paragraph</div>
+          </div>
+          <div class="mini-result">→ answer grounded in your actual policy</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO PHASES -->
+    <section>
+      <div class="eyebrow">02 — Two phases</div>
+      <h2>Every RAG system is built from two moving parts</h2>
+      <p class="lede">One phase happens once, ahead of time. The other happens every time someone asks a question.</p>
+
+      <div class="phase-grid">
+        <div class="phase-card">
+          <div class="phase-num">01</div>
+          <h3>Indexing</h3>
+          <p>Done in advance. Your documents are loaded, cut into chunks, converted to embeddings, and stored in a vector database — so they're ready to be searched later.</p>
+        </div>
+        <div class="phase-card">
+          <div class="phase-num">02</div>
+          <h3>Retrieval + Generation</h3>
+          <p>Done at question time. The user's question is embedded, matched against stored chunks, and the best matches are handed to the LLM as context for its answer.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INDEXING DETAIL -->
+    <section>
+      <div class="eyebrow">03 — Phase 1, in detail</div>
+      <h2>Getting a document ready to be searched</h2>
+      <p class="lede">You never paste a 100-page PDF into a prompt. Instead, it's broken down step by step.</p>
+
+      <div class="vflow">
+        <div class="vstep"><span class="idx">01</span><div class="txt"><strong>Document loader</strong><span>Opens the PDF / DOCX / webpage</span></div></div>
+        <div class="vconnector"></div>
+        <div class="vstep"><span class="idx">02</span><div class="txt"><strong>Text extraction</strong><span>Pulls out the raw text</span></div></div>
+        <div class="vconnector"></div>
+        <div class="vstep"><span class="idx">03</span><div class="txt"><strong>Text splitter</strong><span>Cuts it into smaller, manageable chunks</span></div></div>
+        <div class="vconnector"></div>
+        <div class="vstep"><span class="idx">04</span><div class="txt"><strong>Embedding model</strong><span>Turns each chunk into a vector of numbers</span></div></div>
+        <div class="vconnector"></div>
+        <div class="vstep"><span class="idx">05</span><div class="txt"><strong>Vector database</strong><span>Stores every chunk + its embedding</span></div></div>
+      </div>
+    </section>
+
+    <!-- CHUNKING -->
+    <section>
+      <div class="eyebrow">04 — Chunking</div>
+      <h2>Why documents get cut into pieces</h2>
+      <p class="lede">Retrieval works at the chunk level — so a giant document becomes several small, independently searchable pieces.</p>
+
+      <div class="chunk-doc">
+        "The company provides employees with 24 paid leaves every year. Employees can take casual leave with manager approval. Sick leave requires a doctor's note. Maternity leave is 26 weeks..."
+      </div>
+      <div class="chunks-row">
+        <div class="chunk-pill">Chunk 1 — "24 paid leaves every year"</div>
+        <div class="chunk-pill">Chunk 2 — "casual leave, manager approval"</div>
+        <div class="chunk-pill">Chunk 3 — "sick leave requires..."</div>
+        <div class="chunk-pill">Chunk 4 — "maternity leave, 26 weeks"</div>
+      </div>
+    </section>
+
+    <!-- EMBEDDINGS -->
+    <section>
+      <div class="eyebrow">05 — Embeddings</div>
+      <h2>Turning meaning into numbers</h2>
+      <p class="lede">An embedding model converts a sentence into a list of numbers that captures what it <em>means</em>. Sentences with similar meaning end up with similar numbers.</p>
+
+      <div class="vec-compare">
+        <div class="vec-card">
+          <div class="sentence">"How many paid leaves do employees get?"</div>
+          <div class="vec-bars">
+            <i style="height:60%"></i><i style="height:30%"></i><i style="height:85%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:20%"></i><i style="height:55%"></i>
+          </div>
+        </div>
+        <div class="vec-mid"><span class="approx">≈</span>similar meaning<br>→ similar vectors</div>
+        <div class="vec-card">
+          <div class="sentence">"Employees receive 24 paid holidays."</div>
+          <div class="vec-bars">
+            <i style="height:58%"></i><i style="height:33%"></i><i style="height:80%"></i><i style="height:48%"></i><i style="height:66%"></i><i style="height:24%"></i><i style="height:52%"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VECTOR DB -->
+    <section>
+      <div class="eyebrow">06 — Vector database</div>
+      <h2>Where all those embeddings live</h2>
+      <p class="lede">Every chunk sits in the database next to its embedding, ready to be compared against future questions.</p>
+
+      <table class="vdb">
+        <tr><th>Chunk</th><th>Embedding (shortened)</th></tr>
+        <tr><td>Leave policy</td><td>[0.21, -0.43, 0.87, …]</td></tr>
+        <tr><td>Salary policy</td><td>[0.72, 0.05, -0.18, …]</td></tr>
+        <tr><td>Insurance policy</td><td>[0.11, 0.60, 0.02, …]</td></tr>
+        <tr><td>Work-from-home policy</td><td>[0.55, -0.22, 0.39, …]</td></tr>
+      </table>
+      <p class="lede" style="margin-top:20px; margin-bottom:0;">Common choices: Pinecone, Qdrant, Weaviate, Chroma, Milvus, or pgvector on Postgres.</p>
+    </section>
+
+    <!-- RETRIEVAL -->
+    <section>
+      <div class="eyebrow">07 — Phase 2, in detail</div>
+      <h2>Finding the right chunk for a question</h2>
+      <p class="lede">The question gets embedded too, then compared against everything in the database. Closest matches win.</p>
+
+      <table class="vdb" style="margin-bottom:26px;">
+        <tr><th>Result</th><th>Similarity</th></tr>
+        <tr class="hit"><td>Leave Policy</td><td class="score">95%</td></tr>
+        <tr class="hit"><td>Employee Handbook</td><td class="score">81%</td></tr>
+        <tr><td>Salary Policy</td><td class="score">22%</td></tr>
+      </table>
+
+      <div class="funnel">
+        <div class="funnel-row">
+          <div class="funnel-item">Leave 95%</div>
+          <div class="funnel-item">Handbook 81%</div>
+          <div class="funnel-item">Salary 22%</div>
+        </div>
+        <div class="funnel-arrow-down">↓ keep only the top matches</div>
+        <div class="funnel-row">
+          <div class="funnel-item top">Leave Policy</div>
+          <div class="funnel-item top">Employee Handbook</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GENERATION -->
+    <section>
+      <div class="eyebrow">08 — Generation</div>
+      <h2>Handing the answer key to the LLM</h2>
+      <p class="lede">The top chunks get pasted into the prompt as context, right alongside the user's original question.</p>
+
+      <div class="chunk-doc" style="font-size:12.5px; line-height:1.7;">
+  SYSTEM: Answer using only the provided context.<br><br>
+  CONTEXT: "Employees receive 24 paid leaves per year. Leave must be requested through the HR portal."<br><br>
+  USER: How many paid leaves do employees get?
+      </div>
+      <div class="compare-card good" style="max-width:480px;">
+        <span class="compare-tag">Model's answer</span>
+        <div style="font-size:14.5px;">"Employees receive <strong>24 paid leaves per year</strong>, requested through the HR portal."</div>
+      </div>
+    </section>
+
+    <!-- FULL PIPELINE -->
+    <section>
+      <div class="eyebrow">09 — Putting it together</div>
+      <h2>The complete pipeline, end to end</h2>
+      <p class="lede">Indexing happens once, offline. Retrieval and generation happen live, every time someone asks something.</p>
+
+      <div class="fullpipe">
+        <div class="fp-node">Documents</div><div class="fp-arrow">→</div>
+        <div class="fp-node">Loader</div><div class="fp-arrow">→</div>
+        <div class="fp-node">Chunks</div><div class="fp-arrow">→</div>
+        <div class="fp-node emph">Vector DB</div>
+      </div>
+      <div class="fullpipe">
+        <div class="fp-node">User question</div><div class="fp-arrow">→</div>
+        <div class="fp-node">Query embedding</div><div class="fp-arrow">→</div>
+        <div class="fp-node">Similarity search</div><div class="fp-arrow">→</div>
+        <div class="fp-node">Top chunks</div><div class="fp-arrow">→</div>
+        <div class="fp-node emph">LLM</div><div class="fp-arrow">→</div>
+        <div class="fp-node">Answer</div>
+      </div>
+    </section>
+
+    <!-- RAG VS LLM -->
+    <section>
+      <div class="eyebrow">10 — The core difference</div>
+      <h2>RAG doesn't retrain the model — it feeds it</h2>
+      <p class="lede">Update your documents anytime; the underlying LLM never needs retraining.</p>
+
+      <div class="vs-grid">
+        <div class="vs-card">
+          <h4>Normal LLM</h4>
+          <div class="vs-steps">
+            <div>User asks a question</div>
+            <div>LLM answers from training memory</div>
+            <div>Answer</div>
+          </div>
+        </div>
+        <div class="vs-badge">vs</div>
+        <div class="vs-card">
+          <h4>RAG</h4>
+          <div class="vs-steps">
+            <div>User asks a question</div>
+            <div>App searches your live data</div>
+            <div>LLM answers using what it found</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENTAL MODEL -->
+    <section class="mantra">
+      <div class="eyebrow">The one thing to remember</div>
+      <div class="mantra-flow">
+        <span class="node">Documents</span><span class="arrow">→</span>
+        <span class="node">Chunks</span><span class="arrow">→</span>
+        <span class="node">Embeddings</span><span class="arrow">→</span>
+        <span class="node">Vector DB</span><span class="arrow">→</span>
+        <span class="node">Retrieve</span><span class="arrow">→</span>
+        <span class="node">Context</span><span class="arrow">→</span>
+        <span class="node">LLM</span><span class="arrow">→</span>
+        <span class="node">Answer</span>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>RAG, explained — for anyone learning it for the first time.</footer>
+</div>
+`
+  },
+  {
     id: 7,
     slug: 'full-stack-web-development-roadmap',
     iconName: 'Compass',
