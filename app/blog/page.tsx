@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { 
-  Bot, QrCode, Coins, Code, GraduationCap, Server 
+  Bot, QrCode, Coins, Code, GraduationCap, Server, Compass 
 } from 'lucide-react';
 import { blogPosts } from '@/data/blogPosts';
 import Breadcrumbs from '@/components/Breadcrumbs';
 
 const iconMap: Record<string, any> = {
-  Bot, QrCode, Coins, Code, GraduationCap, Server
+  Bot, QrCode, Coins, Code, GraduationCap, Server, Compass
 };
 
 export default function BlogIndexPage() {
