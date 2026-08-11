@@ -1,22 +1,42 @@
 'use client';
 
+import { useEffect } from 'react';
 import Image from 'next/image';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Code2, Zap, Coffee } from 'lucide-react';
+import { motion, useScroll, useTransform, useMotionValue, animate } from 'framer-motion';
+import { Code2, Rocket, RefreshCw } from 'lucide-react';
 import { AVATAR_URL } from '@/data/projects';
 
 export default function HeroAvatar() {
   const { scrollY } = useScroll();
 
-  // Rotating angles for the 3 float badges as user scrolls
-  const rotate1 = useTransform(scrollY, [0, 1000], [0, 360]);
-  const rotate2 = useTransform(scrollY, [0, 1000], [120, 480]);
-  const rotate3 = useTransform(scrollY, [0, 1000], [240, 600]);
+  // Continuous auto-rotation value (0 to 360 degrees)
+  const autoAngle = useMotionValue(0);
 
-  // Counter-rotate the inner badges so text stays right-side up while orbiting
-  const counterRotate1 = useTransform(scrollY, [0, 1000], [0, -360]);
-  const counterRotate2 = useTransform(scrollY, [0, 1000], [-120, -480]);
-  const counterRotate3 = useTransform(scrollY, [0, 1000], [-240, -600]);
+  useEffect(() => {
+    // Animate autoAngle continuously for a smooth, infinite rotation loop
+    const controls = animate(autoAngle, 360, {
+      duration: 35, // 35 seconds per full rotation for a slow, premium look
+      ease: 'linear',
+      repeat: Infinity,
+    });
+    return () => controls.stop();
+  }, [autoAngle]);
+
+  // Scroll angle transform (0 to 360 degrees as scroll goes from 0 to 1000px)
+  const scrollAngle = useTransform(scrollY, [0, 1000], [0, 360]);
+
+  // Combined rotation angles for the 3 float badges (combining auto-rotation and scroll-rotation)
+  // Badge 1 (Create) starts at 0 deg offset
+  const angle1 = useTransform([autoAngle, scrollAngle], ([a, s]) => (a as number) + (s as number));
+  // Badge 2 (Deploy) starts at 120 deg offset
+  const angle2 = useTransform([autoAngle, scrollAngle], ([a, s]) => (a as number) + (s as number) + 120);
+  // Badge 3 (Repeat) starts at 240 deg offset
+  const angle3 = useTransform([autoAngle, scrollAngle], ([a, s]) => (a as number) + (s as number) + 240);
+
+  // Counter-rotate the inner badges so they always stay upright
+  const counterAngle1 = useTransform(angle1, (v) => -v);
+  const counterAngle2 = useTransform(angle2, (v) => -v);
+  const counterAngle3 = useTransform(angle3, (v) => -v);
 
   return (
     <div className="home-hero__avatar-wrap" style={{ position: 'relative' }}>
@@ -31,7 +51,7 @@ export default function HeroAvatar() {
         />
       </div>
 
-      {/* Orbiting float 1: Python */}
+      {/* Orbiting float 1: Create */}
       <motion.div
         style={{
           position: 'absolute',
@@ -39,7 +59,7 @@ export default function HeroAvatar() {
           left: '50%',
           width: 0,
           height: 0,
-          rotate: rotate1,
+          rotate: angle1,
         }}
       >
         <div
@@ -48,15 +68,22 @@ export default function HeroAvatar() {
             transform: 'translate(-50%, -50%) translateX(var(--orbit-radius-1, 175px))',
           }}
         >
-          <motion.div style={{ rotate: counterRotate1 }}>
-            <div className="home-hero__float" style={{ position: 'relative', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto' }}>
-              <Code2 size={18} className="blue" aria-hidden="true" /> Python
+          <motion.div 
+            style={{ rotate: counterAngle1 }}
+            whileHover={{ scale: 1.08 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+          >
+            <div 
+              className="home-hero__float home-hero__float--create" 
+              style={{ position: 'relative', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto' }}
+            >
+              <Code2 size={18} style={{ color: 'var(--blue)' }} aria-hidden="true" /> Create
             </div>
           </motion.div>
         </div>
       </motion.div>
 
-      {/* Orbiting float 2: Automation */}
+      {/* Orbiting float 2: Deploy */}
       <motion.div
         style={{
           position: 'absolute',
@@ -64,7 +91,7 @@ export default function HeroAvatar() {
           left: '50%',
           width: 0,
           height: 0,
-          rotate: rotate2,
+          rotate: angle2,
         }}
       >
         <div
@@ -73,15 +100,22 @@ export default function HeroAvatar() {
             transform: 'translate(-50%, -50%) translateX(var(--orbit-radius-2, 195px))',
           }}
         >
-          <motion.div style={{ rotate: counterRotate2 }}>
-            <div className="home-hero__float" style={{ position: 'relative', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto' }}>
-              <Zap size={18} style={{ color: '#a855f7' }} aria-hidden="true" /> Automation
+          <motion.div 
+            style={{ rotate: counterAngle2 }}
+            whileHover={{ scale: 1.08 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+          >
+            <div 
+              className="home-hero__float home-hero__float--deploy" 
+              style={{ position: 'relative', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto' }}
+            >
+              <Rocket size={18} style={{ color: 'var(--green)' }} aria-hidden="true" /> Deploy
             </div>
           </motion.div>
         </div>
       </motion.div>
 
-      {/* Orbiting float 3: Late nights */}
+      {/* Orbiting float 3: Repeat */}
       <motion.div
         style={{
           position: 'absolute',
@@ -89,7 +123,7 @@ export default function HeroAvatar() {
           left: '50%',
           width: 0,
           height: 0,
-          rotate: rotate3,
+          rotate: angle3,
         }}
       >
         <div
@@ -98,9 +132,16 @@ export default function HeroAvatar() {
             transform: 'translate(-50%, -50%) translateX(var(--orbit-radius-3, 170px))',
           }}
         >
-          <motion.div style={{ rotate: counterRotate3 }}>
-            <div className="home-hero__float" style={{ position: 'relative', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto' }}>
-              <Coffee size={18} style={{ color: '#f59e0b' }} aria-hidden="true" /> Late nights
+          <motion.div 
+            style={{ rotate: counterAngle3 }}
+            whileHover={{ scale: 1.08 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+          >
+            <div 
+              className="home-hero__float home-hero__float--repeat" 
+              style={{ position: 'relative', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto' }}
+            >
+              <RefreshCw size={18} style={{ color: 'var(--purple)' }} aria-hidden="true" /> Repeat
             </div>
           </motion.div>
         </div>
